@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The CodeQL, PowerShell analyzer, release and Scorecard workflows use updated, commit-pinned versions of their external actions.
+
 ### Deprecated
 
 ### Removed

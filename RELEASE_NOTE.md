@@ -8,6 +8,8 @@ This file summarizes the release notes for powershell-ci. **UNRELEASED** changes
 
 ### Changed
 
+- The CodeQL, PowerShell analyzer, release and Scorecard workflows use updated, commit-pinned external actions.
+
 ### Deprecated
 
 ### Removed
