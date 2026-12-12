@@ -6,8 +6,6 @@ This file summarizes the release notes for powershell-ci. **UNRELEASED** changes
 
 ### Added
 
-- `publish.yml` accepts an optional `RELEASE_APP_PRIVATE_KEY` secret and uses the caller's `RELEASE_APP_CLIENT_ID` variable to push release and prerelease commits with a GitHub App token that may bypass branch rules. Callers using `secrets: inherit` need no workflow change; without the variable and secret nothing changes.
-
 ### Changed
 
 ### Deprecated
@@ -17,6 +15,12 @@ This file summarizes the release notes for powershell-ci. **UNRELEASED** changes
 ### Fixed
 
 ### Security
+
+## [0.9.0] - 2026-12-12
+
+### Added
+
+- `publish.yml` accepts an optional `RELEASE_APP_PRIVATE_KEY` secret and uses the caller's `RELEASE_APP_CLIENT_ID` variable to push release and prerelease commits with a GitHub App token that may bypass branch rules. Callers using `secrets: inherit` need no workflow change; without the variable and secret nothing changes.
 
 ## [0.8.3] - 2026-12-07
 

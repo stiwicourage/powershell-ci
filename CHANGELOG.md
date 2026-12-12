@@ -8,8 +8,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `publish.yml` accepts an optional `RELEASE_APP_PRIVATE_KEY` secret. When the calling repository also has the `RELEASE_APP_CLIENT_ID` variable, the workflow creates a GitHub App token and uses it for all branch updates, so callers can publish to branches protected by a ruleset that requires pull requests. Without them it keeps using `GITHUB_TOKEN`.
-
 ### Changed
 
 ### Deprecated
@@ -19,6 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 ### Security
+
+## [0.9.0] - 2026-12-12
+
+### Added
+
+- `publish.yml` accepts an optional `RELEASE_APP_PRIVATE_KEY` secret. When the calling repository also has the `RELEASE_APP_CLIENT_ID` variable, the workflow creates a GitHub App token and uses it for all branch updates, so callers can publish to branches protected by a ruleset that requires pull requests. Without them it keeps using `GITHUB_TOKEN`.
 
 ## [0.8.3] - 2026-12-07
 
@@ -190,7 +194,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `scripts/Set-InternalActionRefs.ps1` to pin the internal action references to a release ref.
 - Repository CI in `ci.yml` (Pester on Linux, Windows and macOS plus actionlint) and `release.yml`, which uses SemanticRelease to infer the next version from Conventional Commits into `version.json`, creates a verified release commit, annotated tag and GitHub release on `main`, and prepares `develop` for the next preview version.
 
-[Unreleased]: https://github.com/stiwicourage/powershell-ci/compare/0.8.3...HEAD
+[Unreleased]: https://github.com/stiwicourage/powershell-ci/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/stiwicourage/powershell-ci/compare/0.8.3...0.9.0
 [0.8.3]: https://github.com/stiwicourage/powershell-ci/compare/0.8.2...0.8.3
 [0.8.2]: https://github.com/stiwicourage/powershell-ci/compare/0.8.1...0.8.2
 [0.8.1]: https://github.com/stiwicourage/powershell-ci/compare/0.8.0...0.8.1
