@@ -115,3 +115,27 @@ Describe 'Existing publish commands and branch guards (<LineEnding>)' -ForEach @
         $publish | Should -Not -Match 'dry-run'
     }
 }
+
+Describe 'Publish workflow ruleset bypass' {
+    BeforeAll { $script:publish = $script:publishSource -replace '\r?\n', "`n" }
+
+    It 'declares the optional app private key secret' {
+        $publish | Should -Match '(?ms)secrets:\n      PSGALLERY_API:.*?RELEASE_APP_PRIVATE_KEY:.*?required: false'
+    }
+
+    It 'creates a pinned GitHub App token only when RELEASE_APP_CLIENT_ID is configured' {
+        $step = Get-PublishStep -Name 'Create release app token'
+        $step | Should -Match 'id: app_token'
+        $step | Should -Match "if: \$\{\{ vars\.RELEASE_APP_CLIENT_ID != '' \}\}"
+        $step | Should -Match 'actions/create-github-app-token@[0-9a-f]{40} # v'
+        $step | Should -Match 'client-id: \$\{\{ vars\.RELEASE_APP_CLIENT_ID \}\}'
+        $step | Should -Match 'private-key: \$\{\{ secrets\.RELEASE_APP_PRIVATE_KEY \}\}'
+        $publish.IndexOf('- name: Create release app token') | Should -BeLessThan $publish.IndexOf('- name: Push verified release commit')
+    }
+
+    It 'pushes every branch update with the app token and falls back to GITHUB_TOKEN' {
+        foreach ($name in 'Push verified release commit', 'Push verified develop prerelease commit', 'Push verified develop commit') {
+            Get-PublishStep -Name $name | Should -Match 'token: \$\{\{ steps\.app_token\.outputs\.token \|\| github\.token \}\}'
+        }
+    }
+}

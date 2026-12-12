@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `publish.yml` accepts an optional `RELEASE_APP_PRIVATE_KEY` secret. When the calling repository also has the `RELEASE_APP_CLIENT_ID` variable, the workflow creates a GitHub App token and uses it for all branch updates, so callers can publish to branches protected by a ruleset that requires pull requests. Without them it keeps using `GITHUB_TOKEN`.
+
 ### Changed
 
 ### Deprecated

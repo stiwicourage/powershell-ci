@@ -51,6 +51,9 @@ on:
       PSGALLERY_API:
         description: API key for the PSResource repository.
         required: true
+      RELEASE_APP_PRIVATE_KEY:
+        description: Private key of a GitHub App that may bypass branch rules. Used together with the RELEASE_APP_CLIENT_ID repository variable.
+        required: false
 
 permissions:
   contents: read
@@ -207,6 +210,14 @@ jobs:
           $result.TagMessageText >> $env:GITHUB_OUTPUT
           "$delimiter" >> $env:GITHUB_OUTPUT
 
+      - name: Create release app token
+        id: app_token
+        if: ${{ vars.RELEASE_APP_CLIENT_ID != '' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - name: Create verified release commit
         id: commit_release
         if: ${{ github.ref_name == inputs.release-branch }}
@@ -221,6 +232,7 @@ jobs:
         with:
           ref: refs/heads/${{ inputs.release-branch }}
           sha: ${{ steps.commit_release.outputs.commit-sha }}
+          token: ${{ steps.app_token.outputs.token || github.token }}
 
       - name: Create annotated release tag
         if: ${{ github.ref_name == inputs.release-branch && steps.commit_release.outputs.has-changes == 'true' }}
@@ -269,6 +281,7 @@ jobs:
         with:
           ref: refs/heads/${{ inputs.develop-branch }}
           sha: ${{ steps.commit_develop_from_release.outputs.commit-sha }}
+          token: ${{ steps.app_token.outputs.token || github.token }}
           force: 'true'
 
       - name: Check out develop branch
@@ -319,6 +332,7 @@ jobs:
         with:
           ref: refs/heads/${{ inputs.develop-branch }}
           sha: ${{ steps.commit_develop.outputs.commit-sha }}
+          token: ${{ steps.app_token.outputs.token || github.token }}
 
       - name: Cleanup owned CI modules
         if: ${{ always() && steps.ci_modules.outputs.module-root != '' }}
