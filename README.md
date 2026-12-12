@@ -80,6 +80,8 @@ jobs:
 
 Callers must grant the permissions the reusable workflow needs (`publish.yml` needs `contents: write` and `actions: write`).
 
+To publish to branches protected by a ruleset that requires pull requests, add the `RELEASE_APP_CLIENT_ID` repository variable and the `RELEASE_APP_PRIVATE_KEY` secret of a GitHub App that is a bypass actor for the ruleset. `publish.yml` then pushes its commits with that app's token; without them it uses `GITHUB_TOKEN`. Pass the secret with `secrets: inherit` or explicitly.
+
 ### Dependabot
 
 Every consumer project also copies `examples/dependabot.yml` to `.github/dependabot.yml`, so Dependabot proposes new powershell-ci tags as one grouped weekly pull request. The config excludes powershell-ci from Dependabot's default 3-day cooldown, so a new tag is proposed on the next run. Pin released tags, not `@develop`, so Dependabot can update them. The full onboarding checklist is in `.github/instructions/consumer-onboarding.instructions.md`.
