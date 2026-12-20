@@ -17,6 +17,7 @@ Use this file when a project is set up to call powershell-ci, when an existing p
 5. Grant the permissions the reusable workflows need (`publish.yml`: `contents: write` and `actions: write`).
 6. Add `CHANGELOG.md` (and `RELEASE_NOTE.md` for the GitHub release text) in Keep a Changelog format.
 7. Do not set `script-analyzer-severity`, `exclude-rules` or a severity filter in a local analyzer wrapper. Keep the default gate, which fails on every finding including `Information` and excludes only `PSAvoidUsingWriteHost`, and fix findings in the code instead. A local `scripts/build/Invoke-ScriptAnalyzerCI.ps1` should delegate to `actions/script-analyzer/Invoke-ScriptAnalyzerCI.ps1` with the same inputs as CI.
+8. Optional issue lifecycle: copy `examples/IssueLifecycle.yml` to `.github/workflows/`. The action lives at `actions/issue-lifecycle` (not `.github/actions`), needs only `contents: read`, `issues: write` and `pull-requests: read`, and must not be combined with a checkout of pull request code. A branch ref (for example `@feature/issue-lifecycle`) is acceptable only for a short pilot; pin a released tag afterwards.
 
 ## Rules for changes in this repository
 

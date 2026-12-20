@@ -1,0 +1,36 @@
+name: Issue Lifecycle
+
+# Keeps native issue status aligned with branches, commits and pull requests.
+# pull_request_target runs from the base branch and never checks out fork code.
+# Short-lived pilot only: temporarily replace the release tag with a branch ref,
+# then pin a released tag again so Dependabot can update it.
+
+on:
+  push:
+    branches-ignore:
+      - main
+  create:
+  delete:
+  pull_request_target:
+    types:
+      - opened
+      - ready_for_review
+      - converted_to_draft
+      - reopened
+      - closed
+      - synchronize
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: issue-lifecycle-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: stiwicourage/powershell-ci/actions/issue-lifecycle@0.9.0

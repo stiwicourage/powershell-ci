@@ -6,6 +6,8 @@ This file summarizes the release notes for powershell-ci. **UNRELEASED** changes
 
 ### Added
 
+- New `actions/issue-lifecycle` action keeps native issue status (`Todo`, `In progress`, `In review`, `Done`) aligned with branches, `feat(#123):`/`Refs #456` commits and pull requests. Copy `examples/IssueLifecycle.yml`; it needs only `contents: read`, `issues: write` and `pull-requests: read`, handles fork pull requests through `pull_request_target` without checking out fork code, and reports in the step summary. Missing permissions only warn.
+
 ### Changed
 
 ### Deprecated

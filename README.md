@@ -39,6 +39,7 @@ Shared GitHub Actions for the PowerShell projects (NovaModuleTools, GerberCore, 
 | `actions/install-ps-modules` | Install PowerShell modules, registering PSGallery when the runner lacks it |
 | `actions/script-analyzer` | Run PSScriptAnalyzer over the project; local wrappers call the same script via a sibling `powershell-ci` checkout or `POWERSHELL_CI_PATH` |
 | `actions/nova-test` | Build, run `Invoke-NovaTest` and optionally `Test-NovaBuild`, and collect NUnit and coverage artifacts |
+| `actions/issue-lifecycle` | Keep native issue status (`Todo`, `In progress`, `In review`, `Done`) aligned with branches, commits and pull requests; see [Issue lifecycle](#issue-lifecycle) |
 | `actions/create-verified-commit` | Verified release/prerelease commit |
 | `actions/update-git-ref` | Move a branch to a commit |
 | `actions/create-annotated-tag` | Annotated release tag |
@@ -85,6 +86,25 @@ To publish to branches protected by a ruleset that requires pull requests, add t
 ### Dependabot
 
 Every consumer project also copies `examples/dependabot.yml` to `.github/dependabot.yml`, so Dependabot proposes new powershell-ci tags as one grouped weekly pull request. The config excludes powershell-ci from Dependabot's default 3-day cooldown, so a new tag is proposed on the next run. Pin released tags, not `@develop`, so Dependabot can update them. The full onboarding checklist is in `.github/instructions/consumer-onboarding.instructions.md`.
+
+### Issue lifecycle
+
+`actions/issue-lifecycle` (in this repository's `actions/` folder, not `.github/actions`) keeps the native issue status aligned with development activity. Copy `examples/IssueLifecycle.yml` to `.github/workflows/` and call the action as `stiwicourage/powershell-ci/actions/issue-lifecycle@<release tag>`; for a short pilot a branch ref such as `@feature/issue-lifecycle` also works, but pin a release tag afterwards so Dependabot can update it.
+
+The caller needs only `contents: read`, `issues: write` and `pull-requests: read`, and no checkout. It listens to `push` (not `main`), `create`, `delete` and `pull_request_target` (`opened`, `ready_for_review`, `converted_to_draft`, `reopened`, `closed`, `synchronize`). `pull_request_target` runs from the base branch and fork code is never checked out or executed. The optional `github-token` input defaults to `github.token`.
+
+| Event | Result |
+| --- | --- |
+| Associated branch created, or qualifying commit pushed | `In progress` (or `In review` while a ready pull request exists) |
+| Draft pull request | `In progress` |
+| Pull request ready for review | `In review` |
+| Pull request reopened, converted to draft or closed without merge | Recalculated from all remaining branches and pull requests (`Todo` when none remain) |
+| Pull request merged into a protected branch (default branch or protection rule) | Issue associated by branch name is closed as `Done` |
+| Pull request merged into an unprotected branch | Set or retained `In progress` |
+| Branch deleted after a merged pull request | No change |
+| Branch deleted without merge | `Todo` only when no other active branch or pull request exists |
+
+Issues are associated through branches named `<type>/<issue-number>-<description>` (`feature`, `fix`, `bugfix`, `hotfix`, `chore`, `docs`, `refactor`, `test`) and, on push, through Conventional Commit scopes such as `feat(#123): ...` plus `Refs #456` lines in the commit body. Merge commits and direct pushes to protected branches are ignored. Issues in `Done`, `Not planned` or `Duplicate`, and closed issues, are never changed, and repeated events are idempotent. Status IDs are resolved by name per repository at run time. Missing permissions or unavailable issue-status functionality produce `::warning::` annotations and do not fail the job; unexpected errors fail it. Associations, transitions, skipped issues and warnings are written to the step summary; no pull request comments are created.
 
 ### Changelog check
 
