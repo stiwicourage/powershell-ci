@@ -67,6 +67,12 @@ function Test-TerminalIssue {
     return $Issue.State -ne 'OPEN' -or $Issue.Status -in $script:TerminalStatuses
 }
 
+function Test-PendingClose {
+    param([Parameter(Mandatory)]$Issue, [Parameter(Mandatory)][string]$Target)
+
+    return $Target -eq 'Done' -and $Issue.State -eq 'OPEN' -and $Issue.Status -eq 'Done'
+}
+
 function Get-HigherStatus {
     param([string]$Left, [string]$Right)
 
@@ -100,6 +106,9 @@ function Get-StatusDecision {
         [Parameter(Mandatory)][string]$Target
     )
 
+    if (Test-PendingClose -Issue $Issue -Target $Target) {
+        return [pscustomobject]@{ Outcome = 'Update'; Reason = 'open issue already in Done; closing it' }
+    }
     if (Test-TerminalIssue -Issue $Issue) {
         $label = if ($Issue.State -ne 'OPEN') { 'closed' } else { $Issue.Status }
         return [pscustomobject]@{ Outcome = 'Skipped'; Reason = "issue is terminal ($label)" }

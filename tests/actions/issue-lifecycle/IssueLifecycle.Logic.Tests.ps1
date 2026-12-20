@@ -104,6 +104,16 @@ Describe 'Get-StatusDecision' {
         (Get-StatusDecision -Issue $issue -Target 'In progress').Outcome | Should -Be 'Skipped'
     }
 
+    It 'updates an open issue already in Done when the target is Done so it can still be closed' {
+        $issue = [pscustomobject]@{ State = 'OPEN'; Status = 'Done' }
+        (Get-StatusDecision -Issue $issue -Target 'Done').Outcome | Should -Be 'Update'
+    }
+
+    It 'skips a closed issue in Done even when the target is Done' {
+        $issue = [pscustomobject]@{ State = 'CLOSED'; Status = 'Done' }
+        (Get-StatusDecision -Issue $issue -Target 'Done').Outcome | Should -Be 'Skipped'
+    }
+
     It 'skips closed issues' {
         $issue = [pscustomobject]@{ State = 'CLOSED'; Status = 'Todo' }
         (Get-StatusDecision -Issue $issue -Target 'In progress').Outcome | Should -Be 'Skipped'

@@ -43,10 +43,19 @@ Describe 'issue-lifecycle example caller' {
         }
     }
 
-    It 'does not check out code and serializes runs' {
+    It 'does not check out code and never cancels queued runs' {
         $example | Should -Not -Match 'actions/checkout'
         $example | Should -Match 'concurrency:'
         $example | Should -Match 'cancel-in-progress: false'
+    }
+
+    It 'scopes the concurrency group per subject so a closed pull request run is not replaced by unrelated events' {
+        $example | Should -Match 'group: issue-lifecycle-\$\{\{ github\.repository \}\}-\$\{\{ github\.event\.pull_request\.number \|\| github\.event\.ref \|\| github\.ref \}\}'
+        $example | Should -Not -Match 'group: issue-lifecycle-\$\{\{ github\.repository \}\}\s*$'
+    }
+
+    It 'ignores pushes to main and develop' {
+        $example | Should -Match '(?ms)branches-ignore:\s*\n\s+- main\s*\n\s+- develop\s*\n'
     }
 
     It 'calls the action pinned to a release tag that Dependabot can update' {

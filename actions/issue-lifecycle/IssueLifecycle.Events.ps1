@@ -26,7 +26,7 @@ function Get-ActiveWork {
 
     return [pscustomobject]@{
         Branches = @(Get-RepositoryBranchName -Repository $Context.Repository)
-        PullRequests = @(Get-OpenPullRequest -Repository $Context.Repository)
+        PullRequests = @(Get-OpenPullRequest -Repository $Context.Repository | Where-Object { -not $_.IsFork })
     }
 }
 
@@ -43,7 +43,14 @@ function Get-MissingAssociationPlan {
     param([string]$Subject)
 
     $reason = "$Subject does not match '<type>/<issue-number>-<description>'; no issue association."
-    return Get-PlanRecord -Results (Get-ResultRecord -Outcome Warning -Reason $reason)
+    return Get-PlanRecord -Results (Get-ResultRecord -Outcome Info -Reason $reason)
+}
+
+function Get-ForkPullRequestPlan {
+    param($PullRequest)
+
+    $reason = "Pull request #$($PullRequest.Number) comes from a fork; only a merge is processed."
+    return Get-PlanRecord -Results (Get-ResultRecord -Outcome Info -Reason $reason)
 }
 
 function Get-ActiveIntent {
@@ -127,6 +134,21 @@ function Get-MergedPullRequestPlan {
     return Get-PlanRecord -Intents (Get-ActiveIntent -Issue $Issue -Work $work -Source $source)
 }
 
+function Test-MergedPullRequest {
+    param($PullRequest)
+
+    return $PullRequest.Merged -and -not $PullRequest.IsOpen
+}
+
+function Test-IgnoredForkPullRequest {
+    param($PullRequest)
+
+    if (-not $PullRequest.IsFork) {
+        return $false
+    }
+    return -not (Test-MergedPullRequest -PullRequest $PullRequest)
+}
+
 function Get-PullRequestPlan {
     param([Parameter(Mandatory)]$Context)
 
@@ -135,11 +157,14 @@ function Get-PullRequestPlan {
         return Get-PlanRecord
     }
     $pr = ConvertTo-LifecyclePullRequest -PullRequest $Context.Payload.pull_request -Repository $Context.Repository
+    if (Test-IgnoredForkPullRequest -PullRequest $pr) {
+        return Get-ForkPullRequestPlan -PullRequest $pr
+    }
     $issue = Get-BranchIssueNumber -Branch $pr.HeadBranch
     if (-not $issue) {
         return Get-MissingAssociationPlan -Subject "Pull request #$($pr.Number) branch '$($pr.HeadBranch)'"
     }
-    if ($pr.Merged -and -not $pr.IsOpen) {
+    if (Test-MergedPullRequest -PullRequest $pr) {
         return Get-MergedPullRequestPlan -Context $Context -PullRequest $pr -Issue $issue
     }
     $work = Merge-ActiveWork -Work (Get-ActiveWork -Context $Context) -EventPullRequest $pr
@@ -164,7 +189,9 @@ function Get-PlanningStatusId {
 function Invoke-IssueTargetUpdate {
     param([string]$Repository, $Issue, [string]$Target)
 
-    Invoke-IssueStatusMutation -IssueId $Issue.Id -StatusId (Get-PlanningStatusId -Repository $Repository -Name $Target)
+    if ($Issue.Status -ne $Target) {
+        Invoke-IssueStatusMutation -IssueId $Issue.Id -StatusId (Get-PlanningStatusId -Repository $Repository -Name $Target)
+    }
     if ($Target -eq 'Done') {
         Close-IssueAsCompleted -Repository $Repository -Number $Issue.Number
     }

@@ -121,9 +121,9 @@ Describe 'Invoke-IssueLifecycle' {
             Assert-NoStatusChange
         }
 
-        It 'warns for a malformed branch without failing' {
+        It 'reports a branch without an issue association as Info, not a warning' {
             $results = Invoke-Event -Name 'create' -Payload (Get-RefPayload -RefType 'branch' -Ref 'wip/no-issue')
-            $results[0].Outcome | Should -Be 'Warning'
+            $results[0].Outcome | Should -Be 'Info'
             $results[0].Reason | Should -Match 'wip/no-issue'
             Should -Invoke Get-LifecycleIssue -Times 0 -Exactly
         }
@@ -194,9 +194,9 @@ Describe 'Invoke-IssueLifecycle' {
             Assert-StatusSet -Status 'In progress' -ExpectedIssue 'I_456'
         }
 
-        It 'warns when neither branch nor commits reference an issue' {
+        It 'reports Info when neither branch nor commits reference an issue' {
             $results = Invoke-Event -Name 'push' -Payload (Get-PushPayload -Ref 'refs/heads/dev' -Messages @('chore: x'))
-            $results[0].Outcome | Should -Be 'Warning'
+            $results[0].Outcome | Should -Be 'Info'
         }
 
         It 'ignores tag pushes and branch deletion pushes' {
@@ -263,8 +263,8 @@ Describe 'Invoke-IssueLifecycle' {
             Assert-NoStatusChange
         }
 
-        It 'warns for a malformed branch and ignores tags' {
-            (Invoke-Event -Name 'delete' -Payload (Get-RefPayload -RefType 'branch' -Ref 'misc'))[0].Outcome | Should -Be 'Warning'
+        It 'reports Info for a branch without an association and ignores tags' {
+            (Invoke-Event -Name 'delete' -Payload (Get-RefPayload -RefType 'branch' -Ref 'misc'))[0].Outcome | Should -Be 'Info'
             Invoke-Event -Name 'delete' -Payload (Get-RefPayload -RefType 'tag' -Ref 'feature/1-x') | Should -BeNullOrEmpty
         }
     }
@@ -336,6 +336,21 @@ Describe 'Invoke-IssueLifecycle' {
             Assert-NoStatusChange
         }
 
+        It 'completes an open issue already in Done when the merge is replayed after a failed close' {
+            Add-Issue -Number 123 -Status 'Done'
+            $results = Invoke-Event -Name 'pull_request' -Payload (Get-PrPayload -Action 'closed' -Merged $true)
+            Should -Invoke Close-IssueAsCompleted -Times 1 -Exactly
+            Assert-NoStatusChange
+            $results[0].Outcome | Should -Be 'Updated'
+            $results[0].To | Should -Be 'Done'
+        }
+
+        It 'does not close an open Done issue for a non-Done target' {
+            Add-Issue -Number 123 -Status 'Done'
+            Invoke-Event -Name 'create' -Payload (Get-RefPayload -RefType 'branch' -Ref 'feature/123-x') | Out-Null
+            Should -Invoke Close-IssueAsCompleted -Times 0 -Exactly
+        }
+
         It 'merging into a protected target closes the issue as Done' {
             Add-Issue -Number 123 -Status 'In review'
             $results = Invoke-Event -Name 'pull_request' -Payload (Get-PrPayload -Action 'closed' -Merged $true)
@@ -378,9 +393,9 @@ Describe 'Invoke-IssueLifecycle' {
             Should -Invoke Get-LifecycleIssue -Times 0 -Exactly -ParameterFilter { $Number -eq 456 }
         }
 
-        It 'warns for a malformed pull request branch' {
+        It 'reports Info for a pull request branch without an association' {
             $results = Invoke-Event -Name 'pull_request' -Payload (Get-PrPayload -Action 'opened' -Branch 'patch-1')
-            $results[0].Outcome | Should -Be 'Warning'
+            $results[0].Outcome | Should -Be 'Info'
             $results[0].Reason | Should -Match 'patch-1'
         }
 
@@ -397,22 +412,32 @@ Describe 'Invoke-IssueLifecycle' {
     }
 
     Describe 'fork pull requests' {
-        It 'sets In review for a ready fork pull request' {
+        It 'ignores <Action> fork pull request events with an Info outcome' -ForEach @(
+            @{ Action = 'opened'; Merged = $false }, @{ Action = 'ready_for_review'; Merged = $false },
+            @{ Action = 'converted_to_draft'; Merged = $false }, @{ Action = 'closed'; Merged = $false }
+        ) {
             Add-Issue -Number 123 -Status 'In progress'
-            Invoke-Event -Name 'pull_request_target' -Payload (Get-PrPayload -Action 'opened' -HeadRepo 'fork/r') | Out-Null
-            Assert-StatusSet -Status 'In review'
+            $results = Invoke-Event -Name 'pull_request_target' -Payload (Get-PrPayload -Action $Action -HeadRepo 'fork/r')
+            $results[0].Outcome | Should -Be 'Info'
+            $results[0].Reason | Should -Match 'fork'
+            Assert-NoStatusChange
+            Should -Invoke Get-LifecycleIssue -Times 0 -Exactly
+        }
+
+        It 'does not count an open fork pull request as active work for the same issue' {
+            Add-Issue -Number 123 -Status 'In progress'
+            $fork = Get-ActivePr -Number 77 -Branch 'feature/123-x' -Draft $false
+            $fork.IsFork = $true
+            $script:openPrs = @($fork)
+            $script:branches = @('feature/123-x')
+            Invoke-Event -Name 'create' -Payload (Get-RefPayload -RefType 'branch' -Ref 'feature/123-x') | Out-Null
+            Assert-NoStatusChange
         }
 
         It 'completes the issue when a fork pull request merges into a protected target' {
             Add-Issue -Number 123 -Status 'In review'
             Invoke-Event -Name 'pull_request_target' -Payload (Get-PrPayload -Action 'closed' -Merged $true -HeadRepo 'fork/r') | Out-Null
             Should -Invoke Close-IssueAsCompleted -Times 1 -Exactly
-        }
-
-        It 'does not count a closed fork pull request as active work' {
-            Add-Issue -Number 123 -Status 'In review'
-            Invoke-Event -Name 'pull_request_target' -Payload (Get-PrPayload -Action 'closed' -HeadRepo 'fork/r') | Out-Null
-            Assert-StatusSet -Status 'Todo'
         }
     }
 

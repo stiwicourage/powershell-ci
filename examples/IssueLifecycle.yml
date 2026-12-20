@@ -9,6 +9,7 @@ on:
   push:
     branches-ignore:
       - main
+      - develop
   create:
   delete:
   pull_request_target:
@@ -26,7 +27,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: issue-lifecycle-${{ github.repository }}
+  group: issue-lifecycle-${{ github.repository }}-${{ github.event.pull_request.number || github.event.ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
