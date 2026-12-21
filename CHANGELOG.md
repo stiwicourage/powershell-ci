@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.10.0] - 2026-12-21
+
+### Added
+
 - `actions/issue-lifecycle` composite action (and `examples/IssueLifecycle.yml` caller) that keeps native GitHub issue status aligned with development activity. The action lives under this repository's `actions/` folder, so consumers reference `stiwicourage/powershell-ci/actions/issue-lifecycle@<ref>`.
     - Associates issues through `<type>/<issue-number>-<description>` branches and, on push, Conventional Commit scopes (`feat(#123):`, also when a commit hook prefixes the subject with `#123 `) and `Refs #456` body lines; merge commits and direct pushes to the default or other protected branches are ignored.
     - The `examples/IssueLifecycle.yml` caller intentionally uses `@develop` instead of a release tag, because the action only manages issue status and never touches project code; `scripts/Set-InternalActionRefs.ps1` (and therefore `release.yml`) leaves that reference unchanged.
@@ -20,14 +34,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The CodeQL, PowerShell analyzer and Scorecard workflows use an updated, commit-pinned version of `github/codeql-action` (v4.39.6).
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [0.9.0] - 2026-12-12
 
@@ -205,7 +211,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `scripts/Set-InternalActionRefs.ps1` to pin the internal action references to a release ref.
 - Repository CI in `ci.yml` (Pester on Linux, Windows and macOS plus actionlint) and `release.yml`, which uses SemanticRelease to infer the next version from Conventional Commits into `version.json`, creates a verified release commit, annotated tag and GitHub release on `main`, and prepares `develop` for the next preview version.
 
-[Unreleased]: https://github.com/stiwicourage/powershell-ci/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/stiwicourage/powershell-ci/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/stiwicourage/powershell-ci/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/stiwicourage/powershell-ci/compare/0.8.3...0.9.0
 [0.8.3]: https://github.com/stiwicourage/powershell-ci/compare/0.8.2...0.8.3
 [0.8.2]: https://github.com/stiwicourage/powershell-ci/compare/0.8.1...0.8.2
