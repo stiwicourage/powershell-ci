@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The CodeQL, PowerShell analyzer and Scorecard workflows use an updated, commit-pinned version of `github/codeql-action` (v4.39.6).
+
 ### Deprecated
 
 ### Removed

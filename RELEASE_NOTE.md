@@ -10,6 +10,8 @@ This file summarizes the release notes for powershell-ci. **UNRELEASED** changes
 
 ### Changed
 
+- The CodeQL, PowerShell analyzer and Scorecard workflows use an updated, commit-pinned `github/codeql-action`.
+
 ### Deprecated
 
 ### Removed

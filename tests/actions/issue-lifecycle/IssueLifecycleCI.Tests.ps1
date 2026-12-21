@@ -11,8 +11,16 @@ BeforeAll {
         chmod +x $stub
         $env:PATH = "$($script:bin)$([IO.Path]::PathSeparator)$env:PATH"
         $entry = Join-Path $script:actionDir 'Invoke-IssueLifecycleCI.ps1'
-        $output = & pwsh -NoProfile -File $entry -EventName create -EventPath $script:eventPath -Repository 'o/r' -SummaryPath $script:summary 2>&1
-        [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($output -join "`n") }
+        # Run in-process so the entry script and the gh adapter count towards coverage.
+        $exitCode = 0
+        try {
+            $output = & $entry -EventName create -EventPath $script:eventPath -Repository 'o/r' -SummaryPath $script:summary *>&1
+        }
+        catch {
+            $exitCode = 1
+            $output = $_.Exception.Message
+        }
+        [pscustomobject]@{ ExitCode = $exitCode; Output = ($output -join "`n") }
     }
 
     $script:results = @(
