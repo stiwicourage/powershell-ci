@@ -29,7 +29,7 @@ function Get-BranchIssueNumber {
 function Get-ScopeIssueNumber {
     param([string]$Subject)
 
-    $match = [regex]::Match($Subject, '^[a-zA-Z]+\([^)\r\n]*?#(?<issue>[1-9]\d*)[^)\r\n]*\)!?:')
+    $match = [regex]::Match($Subject, '^(?:#[1-9]\d*[ \t]+)?[a-zA-Z]+\([^)\r\n]*?#(?<issue>[1-9]\d*)[^)\r\n]*\)!?:')
     if ($match.Success) {
         return [int]$match.Groups['issue'].Value
     }
