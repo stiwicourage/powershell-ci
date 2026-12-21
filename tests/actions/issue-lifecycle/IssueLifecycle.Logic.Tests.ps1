@@ -46,6 +46,10 @@ Describe 'Get-CommitIssueNumber' {
         Get-CommitIssueNumber -Message $message | Should -Be @(123, 456, 789, 12)
     }
 
+    It 'reads the scope when a commit hook prefixes the subject with the branch issue number' {
+        Get-CommitIssueNumber -Message "#292 fix(#293): add validation`n`nRefs #294" | Should -Be @(293, 294)
+    }
+
     It 'returns each issue once' {
         Get-CommitIssueNumber -Message "fix(#5): x`n`nRefs #5" | Should -Be @(5)
     }
