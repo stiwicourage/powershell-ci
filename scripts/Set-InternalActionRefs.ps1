@@ -9,7 +9,7 @@ param(
 
 Set-StrictMode -Version Latest
 
-$pattern = '(stiwicourage/powershell-ci/[^\s@]+)@\S+'
+$pattern = '(stiwicourage/powershell-ci/(?!actions/issue-lifecycle@)[^\s@]+)@\S+'
 $files = Get-ChildItem -LiteralPath $Path -Filter '*.yml' -File
 
 foreach ($file in $files) {

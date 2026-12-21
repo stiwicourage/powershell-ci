@@ -8,7 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `actions/issue-lifecycle` composite action (and `examples/IssueLifecycle.yml` caller) that keeps native GitHub issue status aligned with development activity. The action lives under this repository's `actions/` folder, so consumers reference `stiwicourage/powershell-ci/actions/issue-lifecycle@<ref>`.
+    - Associates issues through `<type>/<issue-number>-<description>` branches and, on push, Conventional Commit scopes (`feat(#123):`, also when a commit hook prefixes the subject with `#123 `) and `Refs #456` body lines; merge commits and direct pushes to the default or other protected branches are ignored.
+    - The `examples/IssueLifecycle.yml` caller intentionally uses `@develop` instead of a release tag, because the action only manages issue status and never touches project code; `scripts/Set-InternalActionRefs.ps1` (and therefore `release.yml`) leaves that reference unchanged.
+    - Handles `push`, `create`, `delete` and `pull_request`/`pull_request_target` events (`opened`, `ready_for_review`, `converted_to_draft`, `reopened`, `closed`, `synchronize`), including fork pull requests without checking out fork code.
+    - Aggregates all active branches and pull requests, resolves branch protection before applying merge rules, resolves planning-status IDs per repository by name, never changes `Done`, `Not planned`, `Duplicate` or closed issues and is idempotent.
+    - Fork pull requests are processed only when merged; other fork events and open fork pull requests are ignored (`Info`). Branches without an issue association are an `Info` no-op, and a replayed merge closes an open issue already in `Done`. The example scopes `concurrency` per pull request/branch and ignores pushes to `main` and `develop`.
+    - Missing permissions or unavailable status functionality emit `::warning::` annotations; unexpected errors fail the step. Results are written to the step summary and no pull request comments are created.
+    - Logic is in PowerShell files (`IssueLifecycle.Logic.ps1`, `.GitHub.ps1`, `.Events.ps1`, `.Summary.ps1`, `Invoke-IssueLifecycleCI.ps1`); the README and the consumer onboarding instructions document setup and permissions.
+
 ### Changed
+
+- The CodeQL, PowerShell analyzer and Scorecard workflows use an updated, commit-pinned version of `github/codeql-action` (v4.39.6).
 
 ### Deprecated
 
