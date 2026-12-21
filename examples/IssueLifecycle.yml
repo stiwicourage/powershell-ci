@@ -2,8 +2,8 @@ name: Issue Lifecycle
 
 # Keeps native issue status aligned with branches, commits and pull requests.
 # pull_request_target runs from the base branch and never checks out fork code.
-# Short-lived pilot only: temporarily replace the release tag with a branch ref,
-# then pin a released tag again so Dependabot can update it.
+# The action only manages issue status on GitHub and never touches project code, so the example intentionally
+# follows the develop branch: fixes apply without a release, and release.yml does not re-pin this reference.
 
 on:
   push:
@@ -34,4 +34,4 @@ jobs:
   lifecycle:
     runs-on: ubuntu-latest
     steps:
-      - uses: stiwicourage/powershell-ci/actions/issue-lifecycle@0.9.0
+      - uses: stiwicourage/powershell-ci/actions/issue-lifecycle@develop

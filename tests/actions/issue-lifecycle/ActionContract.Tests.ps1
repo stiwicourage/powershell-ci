@@ -58,7 +58,7 @@ Describe 'issue-lifecycle example caller' {
         $example | Should -Match '(?ms)branches-ignore:\s*\n\s+- main\s*\n\s+- develop\s*\n'
     }
 
-    It 'calls the action pinned to a release tag that Dependabot can update' {
-        $example | Should -Match 'uses: stiwicourage/powershell-ci/actions/issue-lifecycle@\d+\.\d+\.\d+'
+    It 'intentionally follows the develop branch so fixes apply without a release' {
+        $example | Should -Match 'uses: stiwicourage/powershell-ci/actions/issue-lifecycle@develop\s*$'
     }
 }
