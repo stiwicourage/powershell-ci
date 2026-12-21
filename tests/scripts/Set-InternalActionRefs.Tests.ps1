@@ -20,6 +20,15 @@ Describe 'Set-InternalActionRefs' {
         Get-Content -LiteralPath (Join-Path $examples 'dependabot.yml') -Raw | Should -Be '- "stiwicourage/powershell-ci*"'
     }
 
+    It 'leaves the issue lifecycle action on its develop reference' {
+        Set-Content -LiteralPath (Join-Path $examples 'IssueLifecycle.yml') -NoNewline -Value (
+            "steps:`n  - uses: stiwicourage/powershell-ci/actions/issue-lifecycle@develop`n")
+
+        & $scriptPath -Ref '0.5.0' -Path $examples | Out-Null
+
+        Get-Content -LiteralPath (Join-Path $examples 'IssueLifecycle.yml') -Raw | Should -Match 'issue-lifecycle@develop\n'
+    }
+
     It 'targets the sibling examples directory by default' {
         $scripts = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'scripts') -Force
         Copy-Item -LiteralPath $scriptPath -Destination $scripts.FullName
