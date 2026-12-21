@@ -1,0 +1,22 @@
+name: Issue Lifecycle
+description: Keep native GitHub issue status aligned with branches, commits and pull requests.
+
+inputs:
+  github-token:
+    description: Token used to read repository state and update issue status; needs contents read, issues write and pull-requests read.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Update issue lifecycle
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        & "${{ github.action_path }}/Invoke-IssueLifecycleCI.ps1" `
+          -EventName $env:GITHUB_EVENT_NAME `
+          -EventPath $env:GITHUB_EVENT_PATH `
+          -Repository $env:GITHUB_REPOSITORY `
+          -SummaryPath $env:GITHUB_STEP_SUMMARY

@@ -6,7 +6,11 @@ This file summarizes the release notes for powershell-ci. **UNRELEASED** changes
 
 ### Added
 
+- New `actions/issue-lifecycle` action keeps native issue status (`Todo`, `In progress`, `In review`, `Done`) aligned with branches, `feat(#123):`/`Refs #456` commits and pull requests. Copy `examples/IssueLifecycle.yml`; it needs only `contents: read`, `issues: write` and `pull-requests: read`, handles fork pull requests through `pull_request_target` without checking out fork code (only merged fork pull requests change status), uses a per-pull-request/branch `concurrency` group so a queued merge run is not replaced, and reports in the step summary. Branches without an issue number are ignored quietly; missing permissions only warn.
+
 ### Changed
+
+- The CodeQL, PowerShell analyzer and Scorecard workflows use an updated, commit-pinned `github/codeql-action`.
 
 ### Deprecated
 
